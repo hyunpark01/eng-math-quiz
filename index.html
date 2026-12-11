@@ -181,6 +181,11 @@ function escText(s){
     .replace(/</g,'&lt;')
     .replace(/>/g,'&gt;');
 }
+// 본문에서 굵게 표시할 부분은 <b>…</b>만 허용한다. escText가 <,>를 모두 막으므로
+// 여기서 '굵은 글씨' 태그만 되돌려 실제 <b>로 렌더링하고, 다른 태그·속성은 글자로 남긴다.
+function escRich(s){
+  return escText(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+}
 function M(s){
   if(s === undefined || s === null) return '';
   s = String(s);
@@ -188,7 +193,7 @@ function M(s){
   const re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
   let m;
   while((m = re.exec(s)) !== null){
-    out += escText(s.slice(last, m.index));
+    out += escRich(s.slice(last, m.index));
     const tex = (m[1] !== undefined) ? m[1] : m[2];
     const disp = (m[1] !== undefined);
     try{
@@ -198,7 +203,7 @@ function M(s){
     }
     last = re.lastIndex;
   }
-  out += escText(s.slice(last));
+  out += escRich(s.slice(last));
   return out;
 }
 function qid(q){ return q.id; }
